@@ -1,0 +1,29 @@
+name: assemble-apk
+
+on:
+  push:
+    paths:
+      - '.github/workflows/assemble-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the APK from the base64 parts and verify it
+        run: |
+          cat part00 part01 part02 part03 part04 part05 part06 part07 part08 part09 part10 part11 part12 part13 part14 part15 part16 > "$RUNNER_TEMP/all.b64"
+          base64 -d "$RUNNER_TEMP/all.b64" > HarrysChamber-9.5.apk
+          echo "bffec207aa4070ab916feee1a8bdc79302d77bb143423a74da247cf06b56072d  HarrysChamber-9.5.apk" | sha256sum -c -
+          ls -l HarrysChamber-9.5.apk
+      - name: Commit the APK and remove the scratch files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf .github part00 part01 part02 part03 part04 part05 part06 part07 part08 part09 part10 part11 part12 part13 part14 part15 part16 
+          git add -A
+          git commit -m "Add Harry's Chamber 9.5 APK"
+          git push
